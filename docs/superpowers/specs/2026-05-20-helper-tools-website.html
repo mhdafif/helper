@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en" data-scheme="auto">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Helper Tools Website - Project Spec</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700;900&family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-scheme="light"]) {
+      --bg:#09090b; --bg-card:#18181b; --border:#27272a; --border-dim:#1c1c1f;
+      --text:#d4d4d8; --text-muted:#71717a; --text-dim:#52525b; --text-vdim:#3f3f46;
+      --accent:#f97316; --accent-6:#ea580c; --accent-9:#7c2d12; --accent-bg:rgba(234,88,12,0.08);
+      --accent-bd:rgba(234,88,12,0.25); --red:#ef4444; --red-lt:#f87171; --green:#4ade80;
+      --sidebar-bg:#111113; --pre-bg:#09090b; --kbd-bg:#18181b; --kbd-border:#3f3f46;
+      --dot-color:rgba(234,88,12,0.04); --glow:0 0 20px rgba(234,88,12,0.3);
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-scheme="dark"]) {
+      --bg:#f8fafc; --bg-card:#ffffff; --border:#e2e8f0; --border-dim:#f1f5f9;
+      --text:#1e293b; --text-muted:#64748b; --text-dim:#94a3b8; --text-vdim:#cbd5e1;
+      --accent:#6366f1; --accent-6:#4f46e5; --accent-9:#312e81; --accent-bg:rgba(99,102,241,0.08);
+      --accent-bd:rgba(99,102,241,0.25); --red:#ef4444; --red-lt:#f87171; --green:#22c55e;
+      --sidebar-bg:#f1f5f9; --pre-bg:#f8fafc; --kbd-bg:#f1f5f9; --kbd-border:#e2e8f0;
+      --dot-color:rgba(99,102,241,0.05); --glow:none;
+    }
+  }
+
+  :root[data-scheme="dark"] {
+    --bg:#09090b; --bg-card:#18181b; --border:#27272a; --border-dim:#1c1c1f;
+    --text:#d4d4d8; --text-muted:#71717a; --text-dim:#52525b; --text-vdim:#3f3f46;
+    --accent:#f97316; --accent-6:#ea580c; --accent-9:#7c2d12; --accent-bg:rgba(234,88,12,0.08);
+    --accent-bd:rgba(234,88,12,0.25); --red:#ef4444; --red-lt:#f87171; --green:#4ade80;
+    --sidebar-bg:#111113; --pre-bg:#09090b; --kbd-bg:#18181b; --kbd-border:#3f3f46;
+    --dot-color:rgba(234,88,12,0.04); --glow:0 0 20px rgba(234,88,12,0.3);
+  }
+
+  :root[data-scheme="light"] {
+    --bg:#f8fafc; --bg-card:#ffffff; --border:#e2e8f0; --border-dim:#f1f5f9;
+    --text:#1e293b; --text-muted:#64748b; --text-dim:#94a3b8; --text-vdim:#cbd5e1;
+    --accent:#6366f1; --accent-6:#4f46e5; --accent-9:#312e81; --accent-bg:rgba(99,102,241,0.08);
+    --accent-bd:rgba(99,102,241,0.25); --red:#ef4444; --red-lt:#f87171; --green:#22c55e;
+    --sidebar-bg:#f1f5f9; --pre-bg:#f8fafc; --kbd-bg:#f1f5f9; --kbd-border:#e2e8f0;
+    --dot-color:rgba(99,102,241,0.05); --glow:none;
+  }
+
+  body { background:var(--bg); color:var(--text); font-family:'Inter', sans-serif; font-size:14px; line-height:1.6; min-height:100vh; background-image:radial-gradient(circle,var(--dot-color) 1px,transparent 1px); background-size:30px 30px; }
+  .theme-switcher { position:fixed; top:16px; right:16px; z-index:100; display:flex; gap:6px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:5px 8px; }
+  .theme-btn { width:20px; height:20px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:border-color .15s, transform .1s; }
+  .theme-btn:hover { transform:scale(1.15); } .theme-btn.active { border-color:var(--accent); }
+  .theme-btn[data-s="dark"] { background:#09090b; outline:1px solid #3f3f46; outline-offset:1px; }
+  .theme-btn[data-s="light"] { background:#f8fafc; outline:1px solid #e2e8f0; outline-offset:1px; }
+  .layout { display:flex; min-height:100vh; }
+  .sidebar { position:fixed; top:0; left:0; width:220px; height:100vh; background:var(--sidebar-bg); border-right:1px solid var(--border-dim); padding:28px 0; overflow-y:auto; z-index:10; }
+  .sidebar-logo { font-family:'Space Grotesk', sans-serif; font-weight:900; font-size:18px; color:var(--accent-6); text-shadow:var(--glow); padding:0 20px 24px; border-bottom:1px solid var(--border-dim); display:block; letter-spacing:-.02em; }
+  .sidebar-sub { font-family:'JetBrains Mono', monospace; font-size:9px; color:var(--text-dim); font-weight:400; display:block; margin-top:3px; letter-spacing:.05em; }
+  .nav-section-label { font-family:'JetBrains Mono', monospace; font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:.15em; color:var(--text-vdim); padding:20px 20px 8px; }
+  .nav-link { display:flex; align-items:center; gap:10px; padding:7px 20px; font-size:13px; color:var(--text-muted); text-decoration:none; transition:color .15s, background .15s; cursor:pointer; }
+  .nav-link:hover { color:var(--accent); background:var(--accent-bg); }
+  .nav-link .num { font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-vdim); min-width:16px; }
+  .main { margin-left:220px; padding:48px 48px 80px; max-width:980px; }
+  .page-header { margin-bottom:40px; } .page-label { font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.2em; color:var(--accent); margin-bottom:10px; }
+  .page-title { font-family:'Space Grotesk', sans-serif; font-size:2.4rem; font-weight:900; color:var(--accent-6); text-shadow:var(--glow); letter-spacing:-.02em; line-height:1; margin-bottom:10px; }
+  .page-meta { display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; } .meta-badge { font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--text-muted); background:var(--bg-card); border:1px solid var(--border); border-radius:5px; padding:3px 10px; }
+  .section { margin-bottom:48px; scroll-margin-top:24px; } .section-header { display:flex; align-items:center; gap:12px; margin-bottom:20px; padding-bottom:12px; border-bottom:1px solid var(--border-dim); }
+  .section-num { font-family:'JetBrains Mono', monospace; font-size:11px; font-weight:700; color:var(--accent); background:var(--accent-bg); border:1px solid var(--accent-bd); border-radius:5px; padding:2px 8px; min-width:32px; text-align:center; }
+  .section-title { font-family:'Space Grotesk', sans-serif; font-size:1.15rem; font-weight:700; color:var(--text); }
+  .card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:18px 20px; margin-bottom:14px; }
+  .card-grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .card-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-bottom:14px; } thead tr { background:var(--sidebar-bg); }
+  th { font-family:'JetBrains Mono', monospace; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.1em; color:var(--text-dim); padding:9px 14px; text-align:left; border-bottom:1px solid var(--border); }
+  td { padding:9px 14px; border-bottom:1px solid var(--border-dim); color:var(--text-muted); vertical-align:top; } tr:last-child td { border-bottom:none; } tr:hover td { background:var(--accent-bg); } td code { color:var(--accent); }
+  pre { background:var(--pre-bg); border:1px solid var(--border); border-radius:8px; padding:16px 18px; font-family:'JetBrains Mono', monospace; font-size:12px; line-height:1.8; color:var(--text-muted); overflow-x:auto; margin-bottom:14px; }
+  code { font-family:'JetBrains Mono', monospace; font-size:12px; background:var(--accent-bg); color:var(--accent); border:1px solid var(--accent-bd); border-radius:4px; padding:1px 5px; }
+  .kw { color:var(--accent); } .fn { color:var(--accent-6); } .str { color:var(--green); } .cm { color:var(--text-vdim); }
+  .file-tree { background:var(--pre-bg); border:1px solid var(--border); border-radius:8px; padding:16px 18px; font-family:'JetBrains Mono', monospace; font-size:12px; line-height:2; }
+  .ft-dir { color:var(--accent); } .ft-file { color:var(--text-muted); } .ft-cm { color:var(--text-vdim); } .ft-new { color:var(--accent); font-weight:700; }
+  .flow { display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-family:'JetBrains Mono', monospace; font-size:12px; padding:16px; background:var(--pre-bg); border:1px solid var(--border); border-radius:8px; margin-bottom:14px; }
+  .flow-state { border-radius:6px; padding:5px 12px; font-size:12px; white-space:nowrap; } .flow-state.idle { border:1px solid var(--text-vdim); color:var(--text-dim); } .flow-state.running { border:1px solid var(--accent-bd); color:var(--accent); background:var(--accent-bg); }
+  .flow-arrow { color:var(--accent); font-size:13px; } .flow-label { color:var(--text-dim); font-size:10px; white-space:nowrap; }
+  .swatches { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:14px; } .swatch { text-align:center; } .swatch-box { width:100%; height:44px; border-radius:7px; margin-bottom:7px; border:1px solid var(--border); } .swatch-name { font-family:'JetBrains Mono', monospace; font-size:10px; color:var(--text-muted); } .swatch-hex { font-family:'JetBrains Mono', monospace; font-size:9px; color:var(--text-vdim); }
+  .note { background:var(--accent-bg); border-left:3px solid var(--accent-6); border-radius:0 7px 7px 0; padding:10px 14px; font-size:13px; color:var(--text-muted); margin-bottom:14px; }
+  kbd { font-family:'JetBrains Mono', monospace; font-size:11px; background:var(--kbd-bg); border:1px solid var(--kbd-border); border-bottom:2px solid var(--kbd-border); border-radius:5px; padding:2px 7px; color:var(--text-muted); }
+  ul.spec-list { padding-left:18px; color:var(--text-muted); line-height:2; font-size:13px; } ul.spec-list li strong { color:var(--text); }
+  h3 { font-family:'Space Grotesk', sans-serif; font-size:14px; font-weight:600; color:var(--text); margin:20px 0 10px; }
+  @media (max-width:768px) { .sidebar { display:none; } .main { margin-left:0; padding:24px 20px 60px; } .card-grid-2, .card-grid-3 { grid-template-columns:1fr; } .swatches { grid-template-columns:repeat(2,1fr); } }
+</style>
+</head>
+<body>
+<div class="theme-switcher">
+  <div class="theme-btn" data-s="dark" title="Dark" onclick="setScheme('dark')"></div>
+  <div class="theme-btn" data-s="light" title="Light" onclick="setScheme('light')"></div>
+</div>
+
+<div class="layout">
+  <nav class="sidebar">
+    <span class="sidebar-logo">Helper Tools Website<span class="sidebar-sub">Project Spec · v0.1 · 2026-05-20</span></span>
+    <div class="nav-section-label">Contents</div>
+    <a class="nav-link" href="#s1"><span class="num">01</span> Overview</a>
+    <a class="nav-link" href="#s2"><span class="num">02</span> Stack</a>
+    <a class="nav-link" href="#s3"><span class="num">03</span> Architecture</a>
+    <a class="nav-link" href="#s4"><span class="num">04</span> Homepage</a>
+    <a class="nav-link" href="#s5"><span class="num">05</span> Backend</a>
+    <a class="nav-link" href="#s6"><span class="num">06</span> Design</a>
+    <a class="nav-link" href="#s7"><span class="num">07</span> Stitch</a>
+    <a class="nav-link" href="#s8"><span class="num">08</span> Feature Status</a>
+    <a class="nav-link" href="#s9"><span class="num">09</span> Build Order</a>
+  </nav>
+
+  <main class="main">
+    <div class="page-header">
+      <div class="page-label">Project Spec</div>
+      <div class="page-title">Helper Tools Website</div>
+      <div class="page-meta">
+        <span class="meta-badge">v0.1</span>
+        <span class="meta-badge">2026-05-20</span>
+        <span class="meta-badge">English only</span>
+        <span class="meta-badge">Light app theme</span>
+      </div>
+    </div>
+
+    <section class="section" id="s1">
+      <div class="section-header"><span class="section-num">01</span><span class="section-title">Overview</span></div>
+      <div class="note">Build a SPA-first helper website with selected full-stack features in one TanStack Start codebase.</div>
+      <table>
+        <thead><tr><th>Decision</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Product</td><td>Utility website containing small helper tools.</td></tr>
+          <tr><td>Primary UX</td><td>Homepage is the entry point to every tool via searchable cards.</td></tr>
+          <tr><td>Backend posture</td><td>Use server logic only for persistence, redirects, validation, and abuse protection.</td></tr>
+          <tr><td>Authentication</td><td>No user accounts for v1.</td></tr>
+          <tr><td>Implementation path</td><td>Project root <code>/Users/accordmacbook/aafif.mhd/helper</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="s2">
+      <div class="section-header"><span class="section-num">02</span><span class="section-title">Stack</span></div>
+      <div class="card-grid-2">
+        <div class="card"><strong>Frontend</strong><br/>TanStack Start <code>1.168.6</code>, React <code>19.2.6</code>, TanStack Router <code>1.170.4</code>, Tailwind CSS <code>4.3.0</code>.</div>
+        <div class="card"><strong>Backend</strong><br/>TanStack Start server functions/routes with PostgreSQL.</div>
+        <div class="card"><strong>Data</strong><br/>PostgreSQL, Drizzle ORM <code>0.45.2</code>, Zod <code>4.4.3</code> validation at boundaries.</div>
+        <div class="card"><strong>Security</strong><br/>Top-level dependencies are pinned. <code>pnpm audit --audit-level moderate</code> reports no known vulnerabilities.</div>
+      </div>
+      <div class="note">Drizzle Kit was intentionally not included because its current dependency graph pulled a moderate esbuild advisory through <code>@esbuild-kit/esm-loader</code>. The project uses a checked-in SQL migration for now.</div>
+    </section>
+
+    <section class="section" id="s3">
+      <div class="section-header"><span class="section-num">03</span><span class="section-title">Architecture</span></div>
+      <p>Use feature-based organization. Route files stay thin and delegate to feature pages. Feature folders own their UI, hooks, schemas, server entry points, services, repositories, and types.</p>
+      <div class="file-tree">
+        <div><span class="ft-dir">src/</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">routes/</span> <span class="ft-cm">- thin TanStack route files</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">features/shortener/</span> <span class="ft-cm">- UI, server, service, repository, schema</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">features/qr/</span> <span class="ft-cm">- client-only QR generator and scanner</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">components/</span> <span class="ft-cm">- shared app shell and reusable UI</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">server/db/</span> <span class="ft-cm">- database client, schema, migrations</span></div>
+        <div>&nbsp;&nbsp;<span class="ft-dir">server/security/</span> <span class="ft-cm">- rate limit and URL safety helpers</span></div>
+      </div>
+      <h3>Rule of responsibility</h3>
+      <ul class="spec-list">
+        <li><strong>Routes</strong> compose pages.</li>
+        <li><strong>Pages</strong> compose components.</li>
+        <li><strong>Components</strong> render UI.</li>
+        <li><strong>Hooks</strong> manage client behavior.</li>
+        <li><strong>Server files</strong> expose server entry points.</li>
+        <li><strong>Services</strong> hold business rules.</li>
+        <li><strong>Repositories</strong> touch PostgreSQL.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="s4">
+      <div class="section-header"><span class="section-num">04</span><span class="section-title">Homepage</span></div>
+      <div class="flow">
+        <div class="flow-state idle">open homepage</div><span class="flow-arrow">-&gt;</span>
+        <span class="flow-label">type or press shortcut</span><span class="flow-arrow">-&gt;</span>
+        <div class="flow-state running">filter tools</div><span class="flow-arrow">-&gt;</span>
+        <span class="flow-label">select result</span><span class="flow-arrow">-&gt;</span>
+        <div class="flow-state running">open feature</div>
+      </div>
+      <table>
+        <thead><tr><th>Element</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Header</td><td>App name, global search, and shortcut hint.</td></tr>
+          <tr><td>Shortcut</td><td><kbd>Cmd</kbd> + <kbd>K</kbd> on macOS and <kbd>Ctrl</kbd> + <kbd>K</kbd> on Windows/Linux.</td></tr>
+          <tr><td>Search</td><td>Match by tool name, description, category, and tags.</td></tr>
+          <tr><td>Preview</td><td>Show matching tools below the search when the user types.</td></tr>
+          <tr><td>Cards</td><td>Feature name, description, category badge, tags, and Open tool affordance.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="s5">
+      <div class="section-header"><span class="section-num">05</span><span class="section-title">Backend</span></div>
+      <p>The first backend-powered feature is URL shortening. Client-only tools should not create server dependencies.</p>
+      <pre><span class="kw">table</span> <span class="fn">short_links</span> {
+  id uuid primary key
+  code text unique not null
+  target_url text not null
+  created_at timestamp not null
+  expires_at timestamp null
+  click_count integer not null default 0
+}</pre>
+      <ul class="spec-list">
+        <li><strong>Validation</strong> Use Zod before any database write.</li>
+        <li><strong>URL safety</strong> Block invalid schemes, localhost, and private network targets.</li>
+        <li><strong>Rate limit</strong> Short link creation is protected by an in-memory IP/header keyed limiter for the single-server MVP.</li>
+        <li><strong>Redirect</strong> Resolve <code>/s/$code</code>, increment click count, then redirect.</li>
+      </ul>
+    </section>
+
+    <section class="section" id="s6">
+      <div class="section-header"><span class="section-num">06</span><span class="section-title">Design</span></div>
+      <div class="note">Application UI is light theme only. Documentation keeps the standard doc template theme switcher.</div>
+      <div class="swatches">
+        <div class="swatch"><div class="swatch-box" style="background:#f8fafc;"></div><div class="swatch-name">Background</div><div class="swatch-hex">#f8fafc</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#ffffff;"></div><div class="swatch-name">Surface</div><div class="swatch-hex">#ffffff</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#0f172a;"></div><div class="swatch-name">Text</div><div class="swatch-hex">#0f172a</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#059669;"></div><div class="swatch-name">Primary</div><div class="swatch-hex">#059669</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#10b981;"></div><div class="swatch-name">Emerald</div><div class="swatch-hex">#10b981</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#d1fae5;"></div><div class="swatch-name">Primary Soft</div><div class="swatch-hex">#d1fae5</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#e2e8f0;"></div><div class="swatch-name">Border</div><div class="swatch-hex">#e2e8f0</div></div>
+        <div class="swatch"><div class="swatch-box" style="background:#64748b;"></div><div class="swatch-name">Muted Text</div><div class="swatch-hex">#64748b</div></div>
+      </div>
+    </section>
+
+    <section class="section" id="s7">
+      <div class="section-header"><span class="section-num">07</span><span class="section-title">Stitch</span></div>
+      <table>
+        <thead><tr><th>Asset</th><th>ID</th></tr></thead>
+        <tbody>
+          <tr><td>Project</td><td><code>projects/6786624011507109019</code></td></tr>
+          <tr><td>Design System</td><td><code>assets/6308634921620431685</code></td></tr>
+          <tr><td>Selected Homepage Design</td><td><code>projects/6786624011507109019/screens/eb1d396c48a7439b96791bb1375cd91c</code></td></tr>
+          <tr><td>Selected Design Title</td><td>Helper Tools - Minimal Grid</td></tr>
+        </tbody>
+      </table>
+      <p>Use <strong>Helper Tools - Minimal Grid</strong> as the implementation reference for the homepage visual direction. The selected screen keeps the product aligned with the agreed light-only emerald theme, searchable entry-point homepage, and card-based feature grid.</p>
+      <div class="card">
+        <strong>Implementation note</strong><br/>
+        Preserve the Minimal Grid design as the source of truth for spacing, card density, search placement, and the clean utility-dashboard feel when translating the Stitch design into React and Tailwind.
+      </div>
+    </section>
+
+    <section class="section" id="s8">
+      <div class="section-header"><span class="section-num">08</span><span class="section-title">Feature Status</span></div>
+      <div class="note">This status table tracks the agreed feature roadmap. Status reflects the current MVP implementation, not final production hardening.</div>
+      <table>
+        <thead><tr><th>Status</th><th>Feature</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Light-only emerald theme</td><td>Slate/white base with emerald primary styling.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Homepage feature cards</td><td>Cards are driven by the central tools registry.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Global search</td><td>Searches tool name, description, category, and tags.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Search preview dropdown</td><td>Preview appears below the header search while typing.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Keyboard shortcut</td><td><kbd>Cmd</kbd> + <kbd>K</kbd> and <kbd>Ctrl</kbd> + <kbd>K</kbd> focus search.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>QR Code Generator</td><td>Client-side generator at <code>/qr</code>.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>URL Shortener form</td><td>Server function creates short links backed by PostgreSQL.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Short link redirect</td><td><code>/s/$code</code> resolves and redirects to the stored target URL.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>URL safety validation</td><td>Blocks unsafe schemes, localhost, and private IPv4 targets.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>Rate limiting baseline</td><td>In-memory single-server limiter for shortener creation.</td></tr>
+          <tr><td class="td-green"><strong>Done</strong></td><td>PostgreSQL schema</td><td>Drizzle schema plus checked-in SQL migration.</td></tr>
+          <tr><td><strong>Planned</strong></td><td>QR Scanner</td><td>Client-side scanner from camera or image.</td></tr>
+          <tr><td><strong>Planned</strong></td><td>JSON Formatter</td><td>Client-only formatter and validator.</td></tr>
+          <tr><td><strong>Planned</strong></td><td>Base64 Tools</td><td>Client-only encoder and decoder.</td></tr>
+          <tr><td><strong>Hardening</strong></td><td>Production rate limiting upgrade</td><td>Optional Redis/PostgreSQL-backed limiter if running multiple server processes.</td></tr>
+          <tr><td><strong>Docs</strong></td><td>Operational setup docs</td><td>Add database setup, migration command, environment variables, and deploy/run notes.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="s9">
+      <div class="section-header"><span class="section-num">09</span><span class="section-title">Build Order</span></div>
+      <ol class="spec-list">
+        <li><strong>Scaffold</strong> Create TanStack Start app with pnpm and Tailwind.</li>
+        <li><strong>Shell</strong> Add header, global search, and homepage card grid.</li>
+        <li><strong>Registry</strong> Define central tools registry for cards and search.</li>
+        <li><strong>Client tools</strong> Add QR generator and QR scanner first.</li>
+        <li><strong>Database</strong> Add PostgreSQL, Drizzle, migrations, and Zod schemas.</li>
+        <li><strong>Shortener</strong> Add create-short-link flow, redirect route, and rate limiting.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<script>
+  function setScheme(s) {
+    document.documentElement.setAttribute('data-scheme', s);
+    document.querySelectorAll('.theme-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.s === s);
+    });
+    localStorage.setItem('doc-scheme', s);
+  }
+  const saved = localStorage.getItem('doc-scheme');
+  const preferred = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-scheme', preferred);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.theme-btn').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.s === preferred);
+    });
+  });
+</script>
+</body>
+</html>
